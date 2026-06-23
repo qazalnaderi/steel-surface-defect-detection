@@ -280,3 +280,12 @@ docs/steel_surface_defect_detection_report_fa.pdf
 
 This repository is provided for educational and portfolio purposes.
 Before redistributing the dataset or trained weights, check the license and usage terms of the original dataset and model sources.
+
+## Authors
+
+This project was developed as a university final project by:
+
+- Ghazal Naderi
+- Amirhossein Pasha
+
+The project was originally developed collaboratively outside Git version control and later published on GitHub for documentation and portfolio purposes.
