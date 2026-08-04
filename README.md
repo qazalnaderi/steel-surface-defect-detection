@@ -202,6 +202,12 @@ Install the dependencies:
 ```bash
 pip install -r requirements.txt
 ```
+## Pretrained Model
+
+Download the trained ResNet18 checkpoint from the latest GitHub Release
+and place it at:
+
+models/resnet18_stage2_best.pth
 
 ## Training the Models
 
