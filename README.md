@@ -307,6 +307,5 @@ This repository is intended for research, education, and portfolio demonstration
 
 ## License
 
-The dataset remains subject to the terms of its original provider.
-
-A separate software license should be added to the repository before third-party redistribution or reuse of the source code.
+The source code is released under the [MIT License](LICENSE). The dataset and
+pretrained components remain subject to their original providers' terms.
