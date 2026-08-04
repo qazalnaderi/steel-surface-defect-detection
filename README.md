@@ -1,156 +1,182 @@
-# steel-surface-defect-detection
-# Steel Surface Defect Classification with CNNs and Transfer Learning
+# Steel Surface Defect Classification
 
-This project focuses on automatic classification of steel surface defects using convolutional neural networks and transfer learning.
-The system classifies steel surface images into six defect categories and provides a simple desktop GUI for quick model testing.
+Deep-learning-based classification of six common steel surface defects using custom convolutional neural networks and transfer learning with ResNet18.
+
+<p align="center">
+  <img src="assets/model_comparison.png" alt="Final model comparison" width="820">
+</p>
 
 ## Overview
 
-Surface defect detection is an important task in industrial quality control. Manual inspection can be slow, inconsistent, and sensitive to lighting conditions, operator fatigue, and production speed. This project uses deep learning models to classify steel surface defects from image data.
+Surface inspection is a critical stage of industrial quality control. Manual inspection can be slow, inconsistent, and affected by operator fatigue, lighting conditions, and production speed.
 
-The project includes:
+This project investigates automatic classification of steel surface defects using three deep-learning models:
 
-* A baseline CNN model: `SimpleCNN`
-* A deeper custom CNN model: `DeeperCNN`
-* A transfer learning model based on `ResNet18`
-* Image preprocessing and augmentation
-* Model evaluation using accuracy, loss, classification reports, and confusion matrices
-* Grad-CAM visualization for model interpretability
-* A Tkinter-based graphical user interface for testing saved models
+- **SimpleCNN** — a baseline convolutional neural network
+- **DeeperCNN** — a deeper custom CNN with an improved feature-extraction architecture
+- **ResNet18** — a transfer-learning model trained through staged fine-tuning
 
-## Defect Classes
+The models classify steel surface images into six categories:
 
-The models classify images into the following six defect categories:
+- `crazing`
+- `inclusion`
+- `patches`
+- `pitted_surface`
+- `rolled-in_scale`
+- `scratches`
 
-* `crazing`
-* `inclusion`
-* `patches`
-* `pitted_surface`
-* `rolled-in_scale`
-* `scratches`
+The repository also includes model evaluation, confusion matrices, training curves, Grad-CAM explanations, sample predictions, and a Tkinter desktop interface for local inference.
+
+## Key Features
+
+- Comparison of a baseline CNN, a deeper custom CNN, and ResNet18
+- Transfer learning with staged ResNet18 fine-tuning
+- Image preprocessing and mild data augmentation
+- Evaluation using loss, accuracy, classification reports, and confusion matrices
+- Per-class performance analysis
+- Grad-CAM visual explanations
+- Desktop GUI for loading images and testing trained models
+- Persian technical report retained from the original university project
 
 ## Results
 
-| Model     | Role              | Best Validation Accuracy | Test Accuracy | Test Loss | Parameters |
-| --------- | ----------------- | ------------------------ | ------------- | --------- | ---------- |
-| ResNet18  | Transfer Learning | 100.00%                  | 99.17%        | 0.0483    | 11,179,590 |
-| DeeperCNN | Custom Deeper CNN | 97.69%                   | 96.39%        | 0.1038    | 11,026,246 |
-| SimpleCNN | Baseline CNN      | 90.28%                   | 93.06%        | 0.2120    | 26,311,462 |
+The final reported test results are shown below.
 
-ResNet18 achieved the best final performance. This result shows the benefit of using transfer learning, especially when the dataset size is limited.
+| Model | Role | Test Loss | Test Accuracy | Best Validation Accuracy | Parameters |
+|---|---|---:|---:|---:|---:|
+| **ResNet18** | Transfer-learning model | **0.0483** | **99.17%** | **100.00%** | 11,179,590 |
+| **DeeperCNN** | Deeper custom CNN | 0.1038 | 96.39% | 97.69% | 11,026,246 |
+| **SimpleCNN** | Baseline CNN | 0.2120 | 93.06% | 90.28% | 26,311,462 |
+
+ResNet18 produced the strongest test performance, showing the value of transfer learning for this relatively small industrial image dataset.
+
+> **Important:** The values above correspond to the final experiment summary. All result figures should be generated from the same final experiment logs before a formal release.
+
+## Visual Results
+
+### ResNet18 Confusion Matrix
+
+The final ResNet18 model correctly classified 357 of 360 test images.
+
+<p align="center">
+  <img src="assets/resnet18_confusion_matrix.png" alt="ResNet18 confusion matrix" width="700">
+</p>
+
+### Per-Class Accuracy
+
+<p align="center">
+  <img src="assets/resnet18_per_class_accuracy.png" alt="ResNet18 per-class accuracy" width="760">
+</p>
+
+### ResNet18 Grad-CAM Explanations
+
+Grad-CAM was used to inspect the regions that most strongly influenced the ResNet18 predictions. The examples below cover scratches, pitted surface, patches, and inclusion defects.
+
+<p align="center">
+  <img src="assets/resnet18_gradcam_examples.png" alt="ResNet18 Grad-CAM explanations for four steel defect classes" width="900">
+</p>
+
+The highlighted regions generally overlap with the visible defect patterns. These visualizations are qualitative explanations and should not be interpreted as precise defect-localization masks.
+
+Additional experiment figures are available in the [`assets`](assets) directory.
+
+## Dataset
+
+This project uses the **NEU Surface Defect Database**, which contains six classes of common hot-rolled steel-strip defects.
+
+Dataset source:
+
+- https://www.kaggle.com/datasets/kaustubhdikshit/neu-surface-defect-database
+
+The complete dataset is not included in this repository. Download it from the original source and place it in the expected local directory before starting training.
+
+Recommended structure:
+
+```text
+dataset/
+├── train/
+│   ├── crazing/
+│   ├── inclusion/
+│   ├── patches/
+│   ├── pitted_surface/
+│   ├── rolled-in_scale/
+│   └── scratches/
+├── validation/
+│   ├── crazing/
+│   ├── inclusion/
+│   ├── patches/
+│   ├── pitted_surface/
+│   ├── rolled-in_scale/
+│   └── scratches/
+└── test/
+    ├── crazing/
+    ├── inclusion/
+    ├── patches/
+    ├── pitted_surface/
+    ├── rolled-in_scale/
+    └── scratches/
+```
+
+The test confusion matrices used in the final evaluation contain 60 images per class, for a total of 360 test images.
+
+## Model Development
+
+### SimpleCNN
+
+SimpleCNN was designed as the baseline model. It provides a direct reference for evaluating whether deeper feature extraction and transfer learning produce meaningful improvements.
+
+### DeeperCNN
+
+DeeperCNN extends the initial custom CNN design with a deeper feature extractor and architectural refinements. It achieved a substantial improvement over the baseline model.
+
+### ResNet18
+
+The complete ResNet18 transfer-learning pipeline was developed as a separate experimental branch of the project. Training was performed in two stages:
+
+1. Train the newly replaced classification head while most pretrained layers remain frozen.
+2. Unfreeze selected layers and fine-tune the network using a smaller learning rate.
+
+<p align="center">
+  <img src="assets/resnet18_stage1_curves.png" alt="ResNet18 stage-one training curves" width="820">
+</p>
+
+<p align="center">
+  <img src="assets/resnet18_stage2_curves.png" alt="ResNet18 stage-two training curves" width="820">
+</p>
 
 ## Project Structure
 
 ```text
-project
-|
-|-- assets
-|   |-- gui.png
-|   |-- prediction_example.png
-|   |-- confusion_matrix_resnet18.png
-|   |-- gradcam_examples.png
-|
-|-- benchmark
-|   |-- Crazing
-|   |-- Inclusion
-|   |-- Patches
-|   |-- Pitted Surface
-|   |-- Rolled In Scale
-|   |-- scratches
-|
-|-- docs
-|   |-- steel_surface_defect_detection_report_fa.pdf
-|
-|-- models
-|   |-- simple_cnn_checkpoint.pth
-|   |-- best_deeper_cnn_checkpoint.pth
-|   |-- resnet18_stage2_best.pth
-|
-|-- outputs
-|
-|-- samples
-|
-|-- app.py
-|-- project.ipynb
-|-- requirements.txt
-|-- README.md
+steel-surface-defect-detection/
+├── assets/
+│   ├── model_comparison.png
+│   ├── resnet18_confusion_matrix.png
+│   ├── resnet18_per_class_accuracy.png
+│   ├── gradcam_overview.png
+│   └── additional experiment figures
+├── benchmark/
+│   └── example images grouped by defect class
+├── docs/
+│   └── steel_surface_defect_detection_report_fa.pdf
+├── models/
+│   └── generated model checkpoints
+├── samples/
+│   └── sample images for local inference
+├── app.py
+├── project.ipynb
+├── requirements.txt
+└── README.md
 ```
-
-## Dataset
-
-This project uses the NEU Surface Defect Database.
-
-Dataset link:
-
-```text
-https://www.kaggle.com/datasets/kaustubhdikshit/neu-surface-defect-database
-```
-
-The dataset contains six typical surface defect classes of hot-rolled steel strips.
-The full dataset is not included in this repository. Please download it from the dataset source and place it in the expected project directory before running the training notebook.
-
-Recommended local dataset structure:
-
-```text
-dataset
-|
-|-- train
-|   |-- crazing
-|   |-- inclusion
-|   |-- patches
-|   |-- pitted_surface
-|   |-- rolled-in_scale
-|   |-- scratches
-|
-|-- test
-|   |-- crazing
-|   |-- inclusion
-|   |-- patches
-|   |-- pitted_surface
-|   |-- rolled-in_scale
-|   |-- scratches
-```
-
-## Pretrained Weights
-
-For the transfer learning part, this project uses ResNet18 pretrained weights from TorchVision.
-
-ResNet18 pretrained weights:
-
-```text
-https://download.pytorch.org/models/resnet18-f37072fd.pth
-```
-
-If the file is not available locally, TorchVision can also download the weights automatically when using the appropriate `ResNet18_Weights` configuration.
-
-## Model Checkpoints
-
-The GUI expects the trained model checkpoints to be placed inside the `models` directory:
-
-```text
-models/simple_cnn_checkpoint.pth
-models/best_deeper_cnn_checkpoint.pth
-models/resnet18_stage2_best.pth
-```
-
-Because trained model files can be large, they are not recommended to be stored directly in the GitHub repository.
-A better approach is to upload them to GitHub Releases, Google Drive, or Hugging Face Hub, then provide the download links here.
-
-Example:
-
-```text
-Download trained checkpoints:
-https://github.com/YOUR_USERNAME/YOUR_REPOSITORY/releases
-```
-
-After downloading the checkpoints, place them in the `models` directory.
 
 ## Installation
 
-Python version used in this project:
+The project was developed with Python 3.11.
 
-```text
-Python 3.11
+Clone the repository:
+
+```bash
+git clone https://github.com/qazalnaderi/steel-surface-defect-detection.git
+cd steel-surface-defect-detection
 ```
 
 Create a virtual environment:
@@ -159,133 +185,128 @@ Create a virtual environment:
 python -m venv .venv
 ```
 
-Activate the virtual environment on Windows PowerShell:
+Activate it on Windows PowerShell:
 
-```bash
-.\.venv\Scripts\activate
+```powershell
+.\.venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks script execution, run:
+Activate it on Linux or macOS:
 
 ```bash
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+source .venv/bin/activate
 ```
 
-Then activate the environment again:
-
-```bash
-.\.venv\Scripts\activate
-```
-
-Install the required packages:
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Running the GUI
+## Training the Models
 
-To run the final application:
+Open the project notebook:
+
+```bash
+jupyter notebook project.ipynb
+```
+
+Run the training pipeline to:
+
+1. Load and preprocess the dataset.
+2. Train SimpleCNN.
+3. Train DeeperCNN.
+4. Train and fine-tune ResNet18.
+5. Evaluate the models.
+6. Generate plots and Grad-CAM outputs.
+7. Save the trained checkpoints in the `models/` directory.
+
+The model checkpoints are generated locally during training and are not committed to the repository because the original training checkpoints are large.
+
+## Running the Desktop Application
+
+After the required checkpoints have been generated, run:
 
 ```bash
 python app.py
 ```
 
-The GUI allows the user to:
+The application allows the user to:
 
-1. Select one of the trained models:
+- choose one of the trained models;
+- load a steel surface image;
+- run local inference;
+- view the predicted defect class;
+- inspect the model confidence.
 
-   * SimpleCNN
-   * DeeperCNN
-   * ResNet18
+The application expects these checkpoint files:
 
-2. Load a steel surface image.
-
-3. Run inference.
-
-4. View the predicted defect class and model confidence.
-
-For quick testing, use images from the `benchmark` folder.
-
-## Running the Notebook
-
-The notebook `project.ipynb` contains the full training and evaluation pipeline, including:
-
-* Dataset loading
-* Image preprocessing
-* Data augmentation
-* CNN model definitions
-* Model training
-* Model evaluation
-* Confusion matrix visualization
-* Grad-CAM visualization
-* Checkpoint saving
-
-The notebook is not required for normal GUI usage.
-Use it only if you want to inspect the training process or retrain the models.
-
-## GUI Preview
-
-Add a screenshot of the application here:
-
-```md
-![GUI Preview](assets/gui.png)
+```text
+models/simple_cnn_checkpoint.pth
+models/best_deeper_cnn_checkpoint.pth
+models/resnet18_stage2_best.pth
 ```
 
-## Example Prediction
+Sample images are available in the `samples/` and `benchmark/` directories.
 
-Add an example prediction image here:
+## Reproducibility Notes
 
-```md
-![Prediction Example](assets/prediction_example.png)
-```
+For reliable reproduction of the reported results:
 
-## Grad-CAM Visualization
+- preserve the same train, validation, and test split;
+- perform data augmentation only on the training set;
+- keep all transformed versions of a source image within the same split;
+- record the random seed and package versions;
+- select the best checkpoint using validation performance only;
+- use the test set only for final evaluation.
 
-Grad-CAM was used to inspect which image regions influenced the model predictions.
+Because this is a small image dataset, accidental overlap or near-duplicate images across splits can inflate performance. The data split should therefore be verified before using the results in a publication or production setting.
 
-```md
-![Grad-CAM Examples](assets/gradcam_examples.png)
-```
+## Limitations
 
-## Technologies Used
+- The project performs image-level classification rather than defect localization or segmentation.
+- The reported results are based on a controlled benchmark dataset.
+- Performance has not been validated on images collected from a different industrial production line.
+- Real-world deployment would require testing under changes in lighting, camera position, surface texture, image quality, and defect severity.
+- Model confidence should not be treated as a calibrated probability without additional calibration experiments.
 
-* Python
-* PyTorch
-* TorchVision
-* Pillow
-* NumPy
-* Matplotlib
-* Scikit-learn
-* Pandas
-* Seaborn
-* Tkinter
+## Contributions
 
-## Notes
+### Ghazal Naderi
 
-* The full dataset is not included in this repository.
-* Large model checkpoints should be downloaded separately.
-* The GUI requires trained checkpoints to be available in the `models` folder.
-* For best results, test the models on steel surface images with visual characteristics similar to the training dataset.
+- Designed and implemented the complete **ResNet18 transfer-learning pipeline**
+- Developed the initial implementations of **SimpleCNN** and **DeeperCNN**
+- Implemented staged ResNet18 fine-tuning, evaluation, and result analysis
+- Established the main experimental comparison between the three architectures
+
+### Amirhossein Pasha
+
+- Refined and improved the initial **SimpleCNN** and **DeeperCNN** implementations
+- Added **Grad-CAM** explainability to the custom CNN workflow
+- Contributed to the final development of the custom-model experiments
+
+## Academic and Development Context
+
+This project was originally developed as a university final project. Persian comments and the Persian technical report were retained because the original academic submission was required to be documented in Persian.
+
+A substantial portion of the project was developed collaboratively offline during an extended period of internet disruption in Iran. The completed codebase was later imported into GitHub in consolidated form, so the early commit history does not fully represent the incremental development process.
+
+Subsequent improvements, documentation changes, refactoring, and reproducibility work are tracked through the current Git history.
 
 ## Report
 
-The full Persian project report is available here:
+The original Persian technical report is available at:
 
 ```text
 docs/steel_surface_defect_detection_report_fa.pdf
 ```
 
+## Responsible Use
+
+This repository is intended for research, education, and portfolio demonstration. It should not be used as the sole quality-control mechanism in an industrial production environment without external validation, monitoring, and human oversight.
+
 ## License
 
-This repository is provided for educational and portfolio purposes.
-Before redistributing the dataset or trained weights, check the license and usage terms of the original dataset and model sources.
+The dataset remains subject to the terms of its original provider.
 
-## Authors
-
-This project was developed as a university final project by:
-
-- Ghazal Naderi
-- Amirhossein Pasha
-
-The project was originally developed collaboratively outside Git version control and later published on GitHub for documentation and portfolio purposes.
+A separate software license should be added to the repository before third-party redistribution or reuse of the source code.
